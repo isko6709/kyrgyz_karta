@@ -1,0 +1,14 @@
+{
+  "version": 8,
+  "name": "Кыргызстан сквозь века — автономный контурный фон",
+  "sources": {},
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#EFE8D8"
+      }
+    }
+  ]
+}

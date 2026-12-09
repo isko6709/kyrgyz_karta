@@ -2,7 +2,17 @@ import { useEffect, useState, useMemo } from 'react';
 import aboutData from '../data/about.json';
 import rulersData from '../data/rulers.json';
 import { loadCredits, type PortraitCredit } from '../lib/portrait';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { RulerAvatar } from './RulerAvatar';
+import {
+  AlertTriangleIcon,
+  BookOpenIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  CompassIcon,
+  GlobeIcon,
+  InfoIcon,
+} from './Icons';
 import type { Ruler } from '../types';
 
 interface AboutModalProps {
@@ -25,6 +35,7 @@ interface FormattedCredit {
 const RULERS_LIST = (rulersData.rulers || []) as Ruler[];
 
 export function AboutModal({ onClose }: AboutModalProps) {
+  const panelRef = useModalA11y(true);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [credits, setCredits] = useState<Record<string, PortraitCredit>>({});
   const [creditsSearch, setCreditsSearch] = useState('');
@@ -110,7 +121,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -118,92 +129,101 @@ export function AboutModal({ onClose }: AboutModalProps) {
       aria-modal="true"
       aria-labelledby="about-modal-title"
     >
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-[#FDFBF7] text-[#2B2A28] rounded-2xl shadow-2xl border border-black/15 flex flex-col overflow-hidden">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative w-full max-w-4xl max-h-[90vh] atlas-dock text-ink-soft rounded-2xl flex flex-col overflow-hidden focus:outline-none"
+      >
         {/* Шапка модального окна */}
-        <header className="px-6 py-4 border-b border-black/10 bg-white/70 backdrop-blur-md flex items-center justify-between shrink-0">
+        <header className="px-6 py-4 border-b border-black/8 bg-white/75 backdrop-blur-md flex items-center justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">ℹ️</span>
+              <InfoIcon className="w-5 h-5 text-accent" />
               <h2
                 id="about-modal-title"
-                className="text-lg sm:text-xl font-serif font-bold text-[#2B2A28]"
+                className="text-lg sm:text-xl font-serif font-bold text-ink"
               >
                 {aboutData.title}
               </h2>
             </div>
-            <p className="text-xs text-[#6B665E] mt-0.5">{aboutData.subtitle}</p>
+            <p className="text-xs text-muted-soft mt-0.5">{aboutData.subtitle}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Закрыть окно «О проекте»"
-            className="cursor-pointer w-8 h-8 rounded-full flex items-center justify-center text-[#6B665E] hover:text-[#2B2A28] hover:bg-black/5 transition-colors"
+            className="cursor-pointer w-9 h-9 rounded-full flex items-center justify-center text-muted-strong hover:text-ink hover:bg-black/5 transition-colors"
           >
-            ✕
+            <CloseIcon className="w-4 h-4" />
           </button>
         </header>
 
         {/* Навигационные табы */}
         <nav
-          className="px-6 pt-3 pb-2 bg-[#FAF7F2] border-b border-black/10 flex items-center gap-1.5 overflow-x-auto text-xs shrink-0"
+          className="px-6 pt-3 pb-2 bg-surface border-b border-black/8 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs shrink-0"
           aria-label="Разделы информации о проекте"
         >
           <button
+            type="button"
             onClick={() => setActiveTab('overview')}
-            className={`cursor-pointer px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`cursor-pointer px-3 py-1.5 rounded-xl font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               activeTab === 'overview'
-                ? 'bg-[#2B2A28] text-white shadow-xs'
-                : 'text-[#5E5951] hover:bg-black/5 hover:text-[#2B2A28]'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-muted-strong hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
-            <span>🎯</span>
+            <CompassIcon className="w-3.5 h-3.5" />
             <span>Цель и миссия</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('disclaimer')}
-            className={`cursor-pointer px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`cursor-pointer px-3 py-1.5 rounded-xl font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               activeTab === 'disclaimer'
-                ? 'bg-[#2B2A28] text-white shadow-xs'
-                : 'text-[#5E5951] hover:bg-black/5 hover:text-[#2B2A28]'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-muted-strong hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
-            <span>⚖️</span>
+            <CheckCircleIcon className="w-3.5 h-3.5" />
             <span>Дисклеймер</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('sources')}
-            className={`cursor-pointer px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`cursor-pointer px-3 py-1.5 rounded-xl font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               activeTab === 'sources'
-                ? 'bg-[#2B2A28] text-white shadow-xs'
-                : 'text-[#5E5951] hover:bg-black/5 hover:text-[#2B2A28]'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-muted-strong hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
-            <span>🌐</span>
+            <GlobeIcon className="w-3.5 h-3.5" />
             <span>Источники и лицензии</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('credits')}
-            className={`cursor-pointer px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`cursor-pointer px-3 py-1.5 rounded-xl font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               activeTab === 'credits'
-                ? 'bg-[#2B2A28] text-white shadow-xs'
-                : 'text-[#5E5951] hover:bg-black/5 hover:text-[#2B2A28]'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-muted-strong hover:bg-black/[0.04] hover:text-ink'
             }`}
           >
-            <span>📷</span>
+            <BookOpenIcon className="w-3.5 h-3.5" />
             <span>Авторы фото ({formattedCredits.length})</span>
           </button>
         </nav>
 
         {/* Тело модального окна со скроллом */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto atlas-scroll p-6 space-y-6">
           {/* ТАБ 1: ЦЕЛЬ И МИССИЯ */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <section className="space-y-3">
-                <h3 className="text-base font-serif font-bold text-[#2B2A28] border-b border-black/10 pb-1.5">
+                <h3 className="text-base font-serif font-bold text-ink-soft border-b border-black/10 pb-1.5">
                   {aboutData.goal.title}
                 </h3>
                 {aboutData.goal.paragraphs.map((p, idx) => (
-                  <p key={idx} className="text-sm text-[#4A463F] leading-relaxed">
+                  <p key={idx} className="text-sm text-muted-strong leading-relaxed">
                     {p}
                   </p>
                 ))}
@@ -211,7 +231,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
               {/* Ключевые возможности */}
               <section className="space-y-3">
-                <h4 className="text-xs uppercase tracking-wider font-bold text-[#6B665E]">
+                <h4 className="text-xs uppercase tracking-wider font-bold text-muted-soft">
                   Ключевые возможности приложения
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -220,10 +240,10 @@ export function AboutModal({ onClose }: AboutModalProps) {
                       key={idx}
                       className="p-3 bg-white rounded-xl border border-black/10 shadow-xs"
                     >
-                      <div className="text-sm font-bold text-[#2B2A28]">
+                      <div className="text-sm font-bold text-ink-soft">
                         {feat.title}
                       </div>
-                      <div className="text-xs text-[#5E5951] mt-1 leading-relaxed">
+                      <div className="text-xs text-muted mt-1 leading-relaxed">
                         {feat.desc}
                       </div>
                     </div>
@@ -232,18 +252,18 @@ export function AboutModal({ onClose }: AboutModalProps) {
               </section>
 
               {/* Карточка быстрого перехода к дисклеймеру */}
-              <div className="p-4 bg-[#F6F1E7] rounded-xl border border-black/10 flex items-start gap-3">
-                <span className="text-xl shrink-0 mt-0.5">⚠️</span>
+              <div className="p-4 bg-paper rounded-xl border border-black/10 flex items-start gap-3">
+                <AlertTriangleIcon className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-bold text-[#2B2A28] uppercase tracking-wide">
+                  <div className="text-xs font-bold text-ink-soft uppercase tracking-wide">
                     {aboutData.disclaimer.primary}
                   </div>
-                  <div className="text-xs text-[#6B665E] mt-1 leading-relaxed">
+                  <div className="text-xs text-muted-soft mt-1 leading-relaxed">
                     {aboutData.disclaimer.details}
                   </div>
                   <button
                     onClick={() => setActiveTab('disclaimer')}
-                    className="cursor-pointer text-xs font-semibold text-[#2C6466] hover:underline mt-2 inline-block"
+                    className="cursor-pointer text-xs font-semibold text-accent hover:underline mt-2 inline-block"
                   >
                     Подробнее о достоверности и датах →
                   </button>
@@ -260,18 +280,18 @@ export function AboutModal({ onClose }: AboutModalProps) {
                   <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
                     {aboutData.disclaimer.badge}
                   </span>
-                  <h3 className="text-base font-serif font-bold text-[#2B2A28]">
+                  <h3 className="text-base font-serif font-bold text-ink-soft">
                     {aboutData.disclaimer.primary}
                   </h3>
                 </div>
-                <p className="text-sm text-[#4A463F] leading-relaxed">
+                <p className="text-sm text-muted-strong leading-relaxed">
                   {aboutData.disclaimer.details}
                 </p>
               </section>
 
               {/* Разъяснение шкалы достоверности */}
               <section className="p-4 bg-white rounded-xl border border-black/10 space-y-3 shadow-xs">
-                <h4 className="text-xs uppercase tracking-wider font-bold text-[#6B665E]">
+                <h4 className="text-xs uppercase tracking-wider font-bold text-muted-soft">
                   Обозначения степени достоверности событий (Certainty)
                 </h4>
                 <div className="space-y-2 text-xs">
@@ -279,7 +299,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">
                       high
                     </span>
-                    <span className="text-[#4A463F]">
+                    <span className="text-muted-strong">
                       <strong>Общепринято:</strong> дата и локализация события подтверждены
                       независимыми письменными источниками и археологическими свидетельствами.
                     </span>
@@ -288,7 +308,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
                       medium ⚠️
                     </span>
-                    <span className="text-[#4A463F]">
+                    <span className="text-muted-strong">
                       <strong>Уточняется:</strong> датировка или детали в академических
                       источниках различаются в пределах нескольких лет или десятилетий.
                     </span>
@@ -297,7 +317,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-300 shrink-0">
                       debated ❓
                     </span>
-                    <span className="text-[#4A463F]">
+                    <span className="text-muted-strong">
                       <strong>Предмет научных споров:</strong> гипотеза, масштаб или
                       хронологическая локализация являются предметом активной научной дискуссии.
                     </span>
@@ -305,7 +325,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                 </div>
               </section>
 
-              <section className="p-4 bg-[#FAF7F2] rounded-xl border border-black/10 text-xs text-[#5E5951] leading-relaxed">
+              <section className="p-4 bg-surface rounded-xl border border-black/10 text-xs text-muted leading-relaxed">
                 <strong>Правило нейтральности:</strong> проект придерживается академического
                 нейтрального тона при описании сложных политических периодов, не добавляя
                 современных политических оценок к событиям прошлого.
@@ -318,10 +338,10 @@ export function AboutModal({ onClose }: AboutModalProps) {
             <div className="space-y-6">
               {/* Источники данных */}
               <section className="space-y-3">
-                <h3 className="text-base font-serif font-bold text-[#2B2A28] border-b border-black/10 pb-1.5">
+                <h3 className="text-base font-serif font-bold text-ink-soft border-b border-black/10 pb-1.5">
                   {aboutData.sources.title}
                 </h3>
-                <p className="text-xs text-[#6B665E]">
+                <p className="text-xs text-muted-soft">
                   {aboutData.sources.description}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -332,17 +352,17 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="text-sm font-bold text-[#2B2A28]">
+                          <h4 className="text-sm font-bold text-ink-soft">
                             {src.name}
                           </h4>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 text-[#5E5951]">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 text-muted">
                             {src.license}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#2C6466] font-medium mt-0.5">
+                        <div className="text-[11px] text-accent font-medium mt-0.5">
                           {src.author}
                         </div>
-                        <p className="text-xs text-[#5E5951] mt-2 leading-relaxed">
+                        <p className="text-xs text-muted mt-2 leading-relaxed">
                           {src.role}
                         </p>
                       </div>
@@ -351,7 +371,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-[#2C6466] hover:underline font-semibold flex items-center gap-1"
+                          className="text-xs text-accent hover:underline font-semibold flex items-center gap-1"
                         >
                           <span>Перейти к источнику</span>
                           <span>↗</span>
@@ -364,15 +384,15 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
               {/* Лицензии ПО и данных */}
               <section className="space-y-3 pt-2 border-t border-black/10">
-                <h3 className="text-base font-serif font-bold text-[#2B2A28]">
+                <h3 className="text-base font-serif font-bold text-ink-soft">
                   {aboutData.licenses.title}
                 </h3>
-                <p className="text-xs text-[#6B665E]">
+                <p className="text-xs text-muted-soft">
                   {aboutData.licenses.description}
                 </p>
                 <div className="overflow-x-auto border border-black/10 rounded-xl bg-white shadow-xs">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#FAF7F2] border-b border-black/10 text-[11px] text-[#6B665E] font-semibold">
+                    <thead className="bg-surface border-b border-black/10 text-[11px] text-muted-soft font-semibold">
                       <tr>
                         <th className="py-2.5 px-4">Компонент</th>
                         <th className="py-2.5 px-4">Название</th>
@@ -383,10 +403,10 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     <tbody className="divide-y divide-black/5">
                       {aboutData.licenses.items.map((lic, idx) => (
                         <tr key={idx} className="hover:bg-black/[0.02]">
-                          <td className="py-2.5 px-4 font-medium text-[#2B2A28]">
+                          <td className="py-2.5 px-4 font-medium text-ink-soft">
                             {lic.type}
                           </td>
-                          <td className="py-2.5 px-4 text-[#5E5951]">{lic.name}</td>
+                          <td className="py-2.5 px-4 text-muted">{lic.name}</td>
                           <td className="py-2.5 px-4">
                             <span className="font-mono text-[11px] px-2 py-0.5 bg-black/5 rounded">
                               {lic.license}
@@ -397,7 +417,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                               href={lic.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#2C6466] hover:underline font-semibold"
+                              className="text-accent hover:underline font-semibold"
                             >
                               Условия ↗
                             </a>
@@ -415,10 +435,10 @@ export function AboutModal({ onClose }: AboutModalProps) {
           {activeTab === 'credits' && (
             <div className="space-y-4">
               <section className="space-y-1.5">
-                <h3 className="text-base font-serif font-bold text-[#2B2A28]">
+                <h3 className="text-base font-serif font-bold text-ink-soft">
                   {aboutData.creditsSection.title}
                 </h3>
-                <p className="text-xs text-[#6B665E]">
+                <p className="text-xs text-muted-soft">
                   {aboutData.creditsSection.subtitle}
                 </p>
                 <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 text-xs text-amber-900 leading-relaxed">
@@ -434,12 +454,12 @@ export function AboutModal({ onClose }: AboutModalProps) {
                     placeholder="Поиск по имени, автору или лицензии..."
                     value={creditsSearch}
                     onChange={(e) => setCreditsSearch(e.target.value)}
-                    className="w-full text-xs px-3 py-1.5 bg-white border border-black/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2C6466]"
+                    className="w-full text-xs px-3 py-1.5 bg-white border border-black/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                   {creditsSearch && (
                     <button
                       onClick={() => setCreditsSearch('')}
-                      className="absolute right-2 top-1.5 text-xs text-[#8C867D] hover:text-[#2B2A28]"
+                      className="absolute right-2 top-1.5 text-xs text-muted-soft hover:text-ink-soft"
                     >
                       ✕
                     </button>
@@ -450,7 +470,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                 <select
                   value={selectedLicense}
                   onChange={(e) => setSelectedLicense(e.target.value)}
-                  className="text-xs px-2.5 py-1.5 bg-white border border-black/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2C6466]"
+                  className="text-xs px-2.5 py-1.5 bg-white border border-black/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="all">Все лицензии ({formattedCredits.length})</option>
                   {uniqueLicenses.map((lic) => (
@@ -463,11 +483,15 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
               {/* Список авторов и портретов */}
               {isLoadingCredits ? (
-                <div className="text-center py-10 text-xs text-[#6B665E]">
+                <div className="text-center py-10 text-xs text-muted-soft">
                   {aboutData.creditsSection.emptyMessage}
                 </div>
+              ) : formattedCredits.length === 0 ? (
+                <div className="text-center py-10 text-xs text-muted-soft">
+                  Нет данных об авторах изображений.
+                </div>
               ) : filteredCredits.length === 0 ? (
-                <div className="text-center py-10 text-xs text-[#6B665E]">
+                <div className="text-center py-10 text-xs text-muted-soft">
                   Ничего не найдено по запросу «{creditsSearch}»
                 </div>
               ) : (
@@ -482,7 +506,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                         {item.ruler ? (
                           <RulerAvatar ruler={item.ruler} size={48} />
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-[#F6F1E7] border border-black/10 flex items-center justify-center font-bold text-xs text-[#5E5951]">
+                          <div className="w-12 h-12 rounded-xl bg-paper border border-black/10 flex items-center justify-center font-bold text-xs text-muted">
                             {item.name.charAt(0)}
                           </div>
                         )}
@@ -490,17 +514,17 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
                       {/* Текстовая информация */}
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-xs text-[#2B2A28] truncate">
+                        <div className="font-bold text-xs text-ink-soft truncate">
                           {item.name}
                         </div>
-                        <div className="text-[10.5px] text-[#5E5951] truncate">
+                        <div className="text-[10.5px] text-muted truncate">
                           {item.role} {item.display ? `(${item.display})` : ''}
                         </div>
-                        <div className="text-[10px] text-[#6B665E] mt-0.5 truncate">
+                        <div className="text-[10px] text-muted-soft mt-0.5 truncate">
                           Автор: <strong>{item.author}</strong>
                         </div>
                         <div className="flex items-center justify-between gap-1.5 mt-1 pt-1 border-t border-black/5">
-                          <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-black/5 text-[#5E5951] font-medium truncate max-w-[140px]">
+                          <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-black/5 text-muted font-medium truncate max-w-[140px]">
                             {item.license}
                           </span>
                           {item.source && (
@@ -508,7 +532,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                               href={item.source}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[10px] text-[#2C6466] hover:underline font-semibold shrink-0"
+                              className="text-[10px] text-accent hover:underline font-semibold shrink-0"
                             >
                               Commons ↗
                             </a>
@@ -524,13 +548,13 @@ export function AboutModal({ onClose }: AboutModalProps) {
         </div>
 
         {/* Подвал модального окна */}
-        <footer className="px-6 py-3 bg-[#FAF7F2] border-t border-black/10 flex items-center justify-between text-xs text-[#6B665E] shrink-0">
+        <footer className="px-6 py-3 bg-surface border-t border-black/10 flex items-center justify-between text-xs text-muted-soft shrink-0">
           <div className="text-[11px] truncate mr-2">
             «{aboutData.disclaimer.primary}»
           </div>
           <button
             onClick={onClose}
-            className="cursor-pointer px-4 py-1.5 rounded-lg font-semibold bg-[#2B2A28] text-white hover:bg-black transition-colors shrink-0"
+            className="cursor-pointer px-4 py-1.5 rounded-lg font-semibold bg-ink-soft text-white hover:bg-black transition-colors shrink-0"
           >
             Закрыть
           </button>

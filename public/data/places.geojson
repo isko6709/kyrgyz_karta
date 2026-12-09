@@ -1,0 +1,647 @@
+{
+ "type": "FeatureCollection",
+ "name": "places",
+ "_comment": "Города и памятники. Координаты GeoJSON [lon, lat] (в events.json — [lat, lng]).",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     74.607,
+     42.875
+    ]
+   },
+   "properties": {
+    "id": "bishkek",
+    "name": "Бишкек (Пишпек, Фрунзе)",
+    "kind": "capital",
+    "from": 1825,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Крепость Пишпек — 1825; Фрунзе — 1926–1991"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     72.795,
+     40.533
+    ]
+   },
+   "properties": {
+    "id": "osh",
+    "name": "Ош",
+    "kind": "city",
+    "from": -300,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Один из древнейших городов региона; возраст в 3000 лет — традиционное утверждение"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     73.3,
+     40.772
+    ]
+   },
+   "properties": {
+    "id": "uzgen",
+    "name": "Узген",
+    "kind": "city",
+    "from": 900,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": "Караханидские мавзолеи XI–XII вв."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     72.983,
+     40.933
+    ]
+   },
+   "properties": {
+    "id": "jalal_abad",
+    "name": "Джалал-Абад",
+    "kind": "city",
+    "from": 1870,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.395,
+     42.49
+    ]
+   },
+   "properties": {
+    "id": "karakol",
+    "name": "Каракол (Пржевальск)",
+    "kind": "city",
+    "from": 1869,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": "Основан в 1869 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.992,
+     41.428
+    ]
+   },
+   "properties": {
+    "id": "naryn",
+    "name": "Нарын",
+    "kind": "city",
+    "from": 1868,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": "Нарынское укрепление — 1868"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     72.242,
+     42.522
+    ]
+   },
+   "properties": {
+    "id": "talas",
+    "name": "Талас",
+    "kind": "city",
+    "from": 1800,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     70.819,
+     40.063
+    ]
+   },
+   "properties": {
+    "id": "batken",
+    "name": "Баткен",
+    "kind": "city",
+    "from": 1900,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.083,
+     42.65
+    ]
+   },
+   "properties": {
+    "id": "cholpon_ata",
+    "name": "Чолпон-Ата",
+    "kind": "city",
+    "from": 1900,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 8,
+    "note": "Рядом — петроглифы"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.3,
+     42.842
+    ]
+   },
+   "properties": {
+    "id": "tokmok",
+    "name": "Токмок",
+    "kind": "city",
+    "from": 1830,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 8,
+    "note": "Кокандская крепость Токмак; взята русскими в 1860 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.25,
+     42.747
+    ]
+   },
+   "properties": {
+    "id": "burana",
+    "name": "Баласагун (башня Бурана)",
+    "kind": "capital",
+    "from": 900,
+    "to": 1218,
+    "certainty": "high",
+    "zoomMin": 7,
+    "note": "Столица Караханидов (Восточный каганат) и каракитаев"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.113,
+     42.8
+    ]
+   },
+   "properties": {
+    "id": "suyab",
+    "name": "Суяб (Ак-Бешим)",
+    "kind": "city",
+    "from": 600,
+    "to": 1000,
+    "certainty": "medium",
+    "zoomMin": 7,
+    "note": "Городище; отождествление с Суябом принято большинством исследователей"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.28,
+     40.83
+    ]
+   },
+   "properties": {
+    "id": "tash_rabat",
+    "name": "Таш-Рабат",
+    "kind": "monument",
+    "from": 1400,
+    "to": 1600,
+    "certainty": "medium",
+    "zoomMin": 8,
+    "note": "Каменный караван-сарай; датировка (XV в. или раньше) обсуждается"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     72.783,
+     40.533
+    ]
+   },
+   "properties": {
+    "id": "sulaiman_too",
+    "name": "Сулайман-Тоо (Ош)",
+    "kind": "monument",
+    "from": 1000,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 9,
+    "note": "Всемирное наследие ЮНЕСКО, 2009"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.3,
+     42.25
+    ]
+   },
+   "properties": {
+    "id": "chigu_hypothetical",
+    "name": "Чигу (резиденция усуней, гипотетично)",
+    "kind": "capital",
+    "from": -150,
+    "to": 400,
+    "certainty": "debated",
+    "zoomMin": 8,
+    "note": "Локализация не установлена; указан район южного Прииссыккулья"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     75.99,
+     39.47
+    ]
+   },
+   "properties": {
+    "id": "kashgar",
+    "name": "Кашгар",
+    "kind": "city",
+    "from": -200,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Столица Восточного Караханидского каганата и Яркендского ханства"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.24,
+     38.413
+    ]
+   },
+   "properties": {
+    "id": "yarkand",
+    "name": "Яркенд",
+    "kind": "capital",
+    "from": 1514,
+    "to": 1705,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Столица Яркендского ханства"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     71.784,
+     40.384
+    ]
+   },
+   "properties": {
+    "id": "fergana",
+    "name": "Фергана",
+    "kind": "city",
+    "from": 1876,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Основана как Новый Маргелан в 1876 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     70.943,
+     40.528
+    ]
+   },
+   "properties": {
+    "id": "kokand",
+    "name": "Коканд",
+    "kind": "capital",
+    "from": 1709,
+    "to": 1876,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Столица Кокандского ханства"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     72.344,
+     40.783
+    ]
+   },
+   "properties": {
+    "id": "andijan",
+    "name": "Андижан",
+    "kind": "city",
+    "from": -200,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     69.622,
+     40.283
+    ]
+   },
+   "properties": {
+    "id": "khujand",
+    "name": "Худжанд",
+    "kind": "city",
+    "from": -329,
+    "to": 2027,
+    "certainty": "medium",
+    "zoomMin": 5,
+    "note": "Александрия Эсхата — по распространённой версии"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     69.24,
+     41.311
+    ]
+   },
+   "properties": {
+    "id": "tashkent",
+    "name": "Ташкент",
+    "kind": "capital",
+    "from": 1867,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Центр Туркестанского генерал-губернаторства с 1867 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     66.976,
+     39.654
+    ]
+   },
+   "properties": {
+    "id": "samarkand",
+    "name": "Самарканд",
+    "kind": "capital",
+    "from": -700,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 4,
+    "note": "Столица Тимуридов и Западного Караханидского каганата"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     64.423,
+     39.767
+    ]
+   },
+   "properties": {
+    "id": "bukhara",
+    "name": "Бухара",
+    "kind": "capital",
+    "from": 819,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 4,
+    "note": "Столица Саманидов"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     68.3,
+     42.85
+    ]
+   },
+   "properties": {
+    "id": "otrar",
+    "name": "Отрар (городище)",
+    "kind": "monument",
+    "from": 600,
+    "to": 1405,
+    "certainty": "high",
+    "zoomMin": 6,
+    "note": "Здесь умер Тимур (1405)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     71.367,
+     42.9
+    ]
+   },
+   "properties": {
+    "id": "taraz",
+    "name": "Тараз (Талас)",
+    "kind": "city",
+    "from": 500,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 6,
+    "note": "Саманиды взяли Талас в 893 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     76.945,
+     43.238
+    ]
+   },
+   "properties": {
+    "id": "verny",
+    "name": "Верный (Алматы)",
+    "kind": "city",
+    "from": 1854,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Основан как крепость Заилийское в 1854 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.75,
+     47.2
+    ]
+   },
+   "properties": {
+    "id": "ordu_baliq",
+    "name": "Орду-Балык (Хара-Балгасун)",
+    "kind": "capital",
+    "from": 744,
+    "to": 840,
+    "certainty": "medium",
+    "zoomMin": 4,
+    "note": "Столица Уйгурского каганата; разрушена в 840 г."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     91.69,
+     53.71
+    ]
+   },
+   "properties": {
+    "id": "minusinsk",
+    "name": "Минусинск",
+    "kind": "city",
+    "from": 1739,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Минусинская котловина — родина енисейских кыргызов"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     91.443,
+     53.72
+    ]
+   },
+   "properties": {
+    "id": "abakan",
+    "name": "Абакан",
+    "kind": "city",
+    "from": 1931,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Столица Хакасии"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     94.438,
+     51.72
+    ]
+   },
+   "properties": {
+    "id": "kyzyl",
+    "name": "Кызыл",
+    "kind": "city",
+    "from": 1914,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Столица Тывы"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     92.853,
+     56.01
+    ]
+   },
+   "properties": {
+    "id": "krasnoyarsk",
+    "name": "Красноярск",
+    "kind": "city",
+    "from": 1628,
+    "to": 2027,
+    "certainty": "high",
+    "zoomMin": 5,
+    "note": "Острог основан в 1628 г."
+   }
+  }
+ ]
+}

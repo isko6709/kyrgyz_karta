@@ -193,8 +193,84 @@ for (const layer of layers) {
             : [geojson];
 
         for (const feat of features) {
+          const props = feat?.properties ?? {};
+          const precision = props.precision;
+          if (![1, 2, 3].includes(precision)) {
+            addError(
+              'Слои (GeoJSON)',
+              layer.id,
+              `Отсутствует или некорректное поле precision в ${filePath}: ${precision} (ожидается 1 | 2 | 3)`
+            );
+          } else {
+            if (precision === 1 && (props.type !== 'modern' || props.schematic !== false)) {
+              addError(
+                'Слои (GeoJSON)',
+                layer.id,
+                `Для precision=1 ожидаются type="modern" и schematic=false`
+              );
+            }
+            if (precision === 2 && (props.approximate !== true || props.schematic !== false)) {
+              addError(
+                'Слои (GeoJSON)',
+                layer.id,
+                `Для precision=2 ожидаются approximate=true и schematic=false`
+              );
+            }
+            if (precision === 3 && (props.approximate !== true || props.schematic !== true)) {
+              addError(
+                'Слои (GeoJSON)',
+                layer.id,
+                `Для precision=3 ожидаются approximate=true и schematic=true`
+              );
+            }
+          }
+
+          if (!props.certainty || !VALID_CERTAINTIES.has(props.certainty)) {
+            addError(
+              'Слои (GeoJSON)',
+              layer.id,
+              `Недопустимое certainty в GeoJSON: "${props.certainty}"`
+            );
+          }
+          if (typeof props.geometryBasis !== 'string' || !props.geometryBasis.trim()) {
+            addError('Слои (GeoJSON)', layer.id, `Отсутствует строковое поле geometryBasis в ${filePath}`);
+          }
+          if (props.knownIssues !== undefined && !Array.isArray(props.knownIssues)) {
+            addError('Слои (GeoJSON)', layer.id, `Поле knownIssues должно быть массивом в ${filePath}`);
+          }
+
           const geom = feat?.geometry;
-          if (geom && geom.type === 'Polygon' && Array.isArray(geom.coordinates) && geom.coordinates[0]?.length === 5) {
+          if (!geom || (geom.type !== 'Polygon' && geom.type !== 'MultiPolygon')) {
+            addError('Слои (GeoJSON)', layer.id, `Недопустимая геометрия в ${filePath}: ${geom?.type}`);
+            continue;
+          }
+
+          const polygons = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+          let totalVertices = 0;
+          for (const poly of polygons) {
+            if (!Array.isArray(poly)) continue;
+            for (const ring of poly) {
+              if (!Array.isArray(ring) || ring.length < 4) {
+                addError('Слои (GeoJSON)', layer.id, `Некорректное кольцо полигона в ${filePath}`);
+                continue;
+              }
+              totalVertices += ring.length;
+              const first = ring[0];
+              const last = ring[ring.length - 1];
+              if (first[0] !== last[0] || first[1] !== last[1]) {
+                addError('Слои (GeoJSON)', layer.id, `Незамкнутое кольцо полигона в ${filePath}`);
+              }
+            }
+          }
+          if (totalVertices < 15) {
+            addError(
+              'Слои (GeoJSON)',
+              layer.id,
+              `Слишком мало вершин в полигоне ${filePath}: ${totalVertices} (< 15)`
+            );
+          }
+
+          if (geom.type === 'Polygon' && Array.isArray(geom.coordinates) && geom.coordinates[0]?.length === 5) {
             const ring = geom.coordinates[0];
             const [w, s, e, n] = layer.bbox;
             const matchesBbox =
@@ -342,12 +418,18 @@ for (const r of rulers) {
     }
   }
 
-  // Проверка дат: from <= to
+  // Проверка дат: from <= to и допускаемость null только для legendary
+  if (r.legendary !== undefined && typeof r.legendary !== 'boolean') {
+    addError('Правители', r.id, `Поле legendary должно быть boolean, получено: ${typeof r.legendary}`);
+  }
   if (r.from !== null && r.from !== undefined && typeof r.from !== 'number') {
     addError('Правители', r.id, `Поле from должно быть числом или null, получено: ${r.from}`);
   }
   if (r.to !== null && r.to !== undefined && typeof r.to !== 'number') {
     addError('Правители', r.id, `Поле to должно быть числом или null, получено: ${r.to}`);
+  }
+  if ((r.from === null || r.to === null) && r.legendary !== true) {
+    addError('Правители', r.id, `Даты from/to могут быть null только для легендарных персонажей (legendary: true)`);
   }
   if (typeof r.from === 'number' && typeof r.to === 'number' && r.from > r.to) {
     addError('Правители', r.id, `Некорректный интервал: from (${r.from}) > to (${r.to})`);
@@ -410,6 +492,58 @@ if (existsSync(portraitsDir)) {
   }
 } else {
   addError('Портреты', 'public/portraits', 'Каталог public/portraits не найден!');
+}
+
+// -------------------------------------------------------------
+// 6b. Валидация слоя городов и памятников (public/data/places.geojson)
+// -------------------------------------------------------------
+const placesFile = join(root, 'public/data/places.geojson');
+const VALID_PLACE_KINDS = new Set(['capital', 'city', 'monument']);
+if (existsSync(placesFile)) {
+  try {
+    const placesJson = JSON.parse(readFileSync(placesFile, 'utf8'));
+    if (!placesJson || placesJson.type !== 'FeatureCollection' || !Array.isArray(placesJson.features)) {
+      addError('Места (places)', 'places.geojson', 'Файл должен быть GeoJSON FeatureCollection');
+    } else {
+      const placeIds = new Set();
+      for (const pf of placesJson.features) {
+        const p = pf?.properties ?? {};
+        if (!p.id || typeof p.id !== 'string') {
+          addError('Места (places)', 'unknown', 'У точки отсутствует строковый id');
+          continue;
+        }
+        if (placeIds.has(p.id)) {
+          addError('Места (places)', p.id, `Дублирующийся id места: "${p.id}"`);
+        }
+        placeIds.add(p.id);
+        if (!VALID_PLACE_KINDS.has(p.kind)) {
+          addError('Места (places)', p.id, `Недопустимый kind: "${p.kind}"`);
+        }
+        if (typeof p.from !== 'number' || typeof p.to !== 'number' || p.from > p.to) {
+          addError('Места (places)', p.id, `Некорректный диапазон from..to: ${p.from}..${p.to}`);
+        }
+        if (!VALID_CERTAINTIES.has(p.certainty)) {
+          addError('Места (places)', p.id, `Недопустимая certainty: "${p.certainty}"`);
+        }
+        const coords = pf?.geometry?.coordinates;
+        if (
+          pf?.geometry?.type !== 'Point' ||
+          !Array.isArray(coords) ||
+          coords.length < 2 ||
+          typeof coords[0] !== 'number' ||
+          typeof coords[1] !== 'number' ||
+          coords[0] < -180 ||
+          coords[0] > 180 ||
+          coords[1] < -90 ||
+          coords[1] > 90
+        ) {
+          addError('Места (places)', p.id, `Некорректные координаты [lng, lat]: ${JSON.stringify(coords)}`);
+        }
+      }
+    }
+  } catch (err) {
+    addError('Места (places)', 'places.geojson', `Ошибка чтения JSON: ${err.message}`);
+  }
 }
 
 // -------------------------------------------------------------

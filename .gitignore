@@ -30,3 +30,4 @@ lighthouse*.json
 
 .vercel
 .env*
+.zcode/

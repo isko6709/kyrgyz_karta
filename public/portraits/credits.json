@@ -178,5 +178,30 @@
     "author": "К. О. Брож, грав. Л. А. Серяков",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Von_Kaufman_portrait.jpg"
+  },
+  "valikhanov": {
+    "author": "И. А. Кордовский (фототипия с прижизненного портрета, 1860)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Russian_scientist_and_traveller_Shokan_Valikhanov_during_his_visit_in_Saint-Petersburg_in_1860.jpg"
+  },
+  "semenov-tianshansky": {
+    "author": "Johann Köler (1869)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Petr_Petrovich_Semenov-Tyan-Shansky.jpg"
+  },
+  "przhevalsky": {
+    "author": "Неизвестный автор (архивное фото, 1860)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Nikolay_Przhevalsky.jpg"
+  },
+  "arabaev": {
+    "author": "Неизвестный автор (архивное фото)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%88%D0%B5%D0%BD%D0%B0%D0%BB%D1%8B_%D0%90%D1%80%D0%B0%D0%B1%D0%B0%D0%B5%D0%B2.jpg"
+  },
+  "karalaev": {
+    "author": "Энциклопедия «Киргизская ССР», 1982 (опубл. в СССР в 1968, фрагмент)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D1%8F%D0%BA%D0%B1%D0%B0%D0%B9_%D0%9A%D0%B0%D1%80%D0%B0%D0%BB%D0%B0%D0%B5%D0%B2_(1).jpg"
   }
 }

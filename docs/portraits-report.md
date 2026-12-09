@@ -44,22 +44,27 @@
 | 33 | `skobelev` | Михаил Скобелев | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Skobelev,_Michel,_par_Serge_Levitsky,_BNF_Gallica.jpg) |
 | 34 | `tynystanov` | Касым Тыныстанов | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kasym_Tynystanov_on_10_som_note.jpg) |
 | 35 | `masaliev` | Абсамат Масалиев | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stamp_of_Kyrgyzstan_masaliev_(cropped).jpg) |
-| 36 | `toktogul` | Токтогул Сатылганов | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:100_som_2009_ob.jpg) |
+| 36 | `toktogul` | Токтогул Сатылганов | ✅ Найдено | Public domain (PD) | [Кыргызская Википедия (архивное фото)](https://ky.wikipedia.org/wiki/Файл:Токтогул_сатылганов.jpg) |
 | 37 | `togolok-moldo` | Тоголок Молдо | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D0%B3%D0%BE%D0%BB%D0%BE%D0%BA_%D0%9C%D0%BE%D0%BB%D0%B4%D0%BE_%D0%B7%D0%B0_%D0%B3%D0%BE%D0%B4_%D0%B4%D0%BE_%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%B8.jpg) |
 | 38 | `han-wudi` | Хань У-ди | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%E6%BC%A2%E6%AD%A6%E5%B8%9D.jpg) |
 | 39 | `tang-taizong` | Тан Тайцзун | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:TangTaizong.jpg) |
+| 40 | `valikhanov` | Чокан Валиханов | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Russian_scientist_and_traveller_Shokan_Valikhanov_during_his_visit_in_Saint-Petersburg_in_1860.jpg) |
+| 41 | `semenov-tianshansky` | Пётр Семёнов-Тян-Шанский | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Petr_Petrovich_Semenov-Tyan-Shansky.jpg) |
+| 42 | `przhevalsky` | Николай Пржевальский | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nikolay_Przhevalsky.jpg) |
+| 43 | `arabaev` | Ишеналы Арабаев | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%98%D1%88%D0%B5%D0%BD%D0%B0%D0%BB%D1%8B_%D0%90%D1%80%D0%B0%D0%B1%D0%B0%D0%B5%D0%B2.jpg) |
+| 44 | `karalaev` | Саякбай Каралаев | ✅ Найдено | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D1%8F%D0%BA%D0%B1%D0%B0%D0%B9_%D0%9A%D0%B0%D1%80%D0%B0%D0%BB%D0%B0%D0%B5%D0%B2_(1).jpg) |
 
 ---
 
-## 2. Итоги автозаполнения
+## 2. Итоги автозаполнения (актуализация от 2026-11-30)
 
-- **Всего деятелей в `rulers.json`**: 80
-- **Деятелей с `imageType: "none"`** (ранние каганы, мифические персонажи, для которых подлинных портретов нет по определению): 41 (отображается штатная заглушка `_placeholder.svg`)
-- **Обработано с `imageType !== "none"`**: 39
-- **Успешно найдено, проверено по лицензиям и сохранено (400×400 .webp)**: **36** (92.3%)
-- **Оставлена штатная заглушка по причине отсутствия свободного фото**: **3** (`yelu-dashi`, `erdeni-batur`, `yunus-khan`)
+- **Всего деятелей в `rulers.json`**: 87 (80 исходных + 7 неконфликтующих из `rulers.proposed.json`)
+- **Деятелей с `imageType: "none"`** (ранние каганы, мифические персонажи, `moldo-kylych`, а также `yelu-dashi`, `erdeni-batur`, `yunus-khan` без свободных прижизненных портретов): 46 (отображается штатная заглушка `условное изображение`)
+- **Обработано с `imageType !== "none"`**: 41 (36 исходных + 5 новых проверенных: `valikhanov`, `semenov-tianshansky`, `przhevalsky`, `arabaev`, `karalaev`)
+- **Успешно найдено, проверено по лицензиям и сохранено (400×400 .webp)**: **41** (100% от всех записей с `imageType !== "none"` — все 41 файл сверены 1:1 с `public/portraits/credits.json`, ссылка `toktogul` синхронизирована с архивным фото в `credits.json`)
+- **Оставлена штатная заглушка по причине отсутствия свободного фото**: **3 прежних** (`yelu-dashi`, `erdeni-batur`, `yunus-khan`, переведены в `imageType: "none"`) + **`moldo-kylych`**
 
-Все 36 найденных портретов имеют подтверждённые свободные лицензии (Public Domain, CC BY, CC BY-SA, CC0, FAL), кадрированы с авто-фокусом по лицу (sharp attention), а авторы и ссылки внесены в `public/portraits/credits.json`.
+Все 41 портрет имеют подтверждённые свободные лицензии (Public Domain, CC BY, CC BY-SA, CC0, FAL), кадрированы в `400×400 .webp` через `sharp`, а авторы и ссылки внесены в `public/portraits/credits.json`. Для `imageType: "historical-art"` добавлена подпись «Прижизненное/придворное изображение, не фотография».
 
 ---
 

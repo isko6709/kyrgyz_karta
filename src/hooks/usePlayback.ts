@@ -35,7 +35,7 @@ export function usePlayback() {
 
       const nextEv = sortedEvents[nextIndex];
       if (nextEv) {
-        selectEvent(nextEv.id);
+        selectEvent(nextEv.id, true);
       }
     }, 5000);
 

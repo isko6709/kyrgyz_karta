@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { layers, eras } from '../lib/data';
 import { checkAllLayersStatus, type LayerCacheEntry } from '../lib/layersCache';
+import { useModalA11y } from '../hooks/useModalA11y';
 import { useStore } from '../store';
 import type { Layer } from '../types';
 
 export function LayersDebugModal({ onClose }: { onClose: () => void }) {
+  const panelRef = useModalA11y(true);
   const {
     setYear,
     setHighlightedLayerId,
@@ -72,13 +74,18 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
   };
 
   const overrideCount = Object.values(statuses).filter((s) => s.source === 'override').length;
-  const basemapCount = Object.values(statuses).filter((s) => s.source === 'historical-basemaps').length;
-  const schematicCount = Object.values(statuses).filter((s) => s.source === 'schematic').length;
+  const p1Count = Object.values(statuses).filter((s) => s.precision === 1).length;
+  const p2Count = Object.values(statuses).filter((s) => s.precision === 2).length;
+  const p3Count = Object.values(statuses).filter((s) => s.precision === 3).length;
 
   const filteredLayers = layers.filter((l) => {
     if (filterSource === 'all') return true;
     const s = statuses[l.id];
-    return s?.source === filterSource;
+    if (filterSource === 'override') return s?.source === 'override';
+    if (filterSource === 'p1') return s?.precision === 1;
+    if (filterSource === 'p2') return s?.precision === 2;
+    if (filterSource === 'p3') return s?.precision === 3;
+    return true;
   });
 
   // 1. Компактный режим (Docked / Minimized), чтобы видеть карту и красную обводку
@@ -86,7 +93,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
     const activeLayer = layers.find((l) => l.id === debugSelectedLayerId);
 
     return (
-      <div className="fixed bottom-24 right-4 z-50 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-black/15 p-3 flex flex-col gap-2 max-w-xs animate-fade-in text-xs text-[#2B2A28]">
+      <div className="fixed bottom-24 right-4 z-50 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-black/15 p-3 flex flex-col gap-2 max-w-xs animate-fade-in text-xs text-ink-soft">
         <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-1.5">
           <div className="flex items-center gap-1.5 font-bold">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
@@ -105,7 +112,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                 setDebugSelectedLayerId(null);
                 onClose();
               }}
-              className="cursor-pointer p-1 text-[#5E5951] hover:text-[#2B2A28]"
+              className="cursor-pointer p-1 text-muted hover:text-ink-soft"
               title="Закрыть режим отладки"
             >
               ✕
@@ -115,16 +122,16 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
 
         {activeLayer ? (
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#6B665E] font-semibold">
+            <div className="text-[10px] uppercase tracking-wider text-muted-soft font-semibold">
               Красная обводка слоя:
             </div>
-            <div className="font-bold text-sm text-[#2B2A28] truncate">{activeLayer.title}</div>
-            <div className="text-[11px] font-mono text-[#5E5951] mt-0.5">
+            <div className="font-bold text-sm text-ink-soft truncate">{activeLayer.title}</div>
+            <div className="text-[11px] font-mono text-muted mt-0.5">
               id: {activeLayer.id} ({activeLayer.from}–{activeLayer.to} гг.)
             </div>
           </div>
         ) : (
-          <div className="text-[11px] text-[#5E5951]">
+          <div className="text-[11px] text-muted">
             Кликните на слой в таблице, чтобы подсветить его красной обводкой.
           </div>
         )}
@@ -134,7 +141,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
             onClick={handleToggleAllVisibility}
             className="cursor-pointer flex-1 py-1 px-2 rounded-lg text-[10.5px] font-medium bg-black/5 hover:bg-black/10 transition-colors"
           >
-            {debugForcedLayerIds.length === layers.length ? 'Скрыть все' : 'Показать все (24)'}
+            {debugForcedLayerIds.length === layers.length ? 'Скрыть все' : `Показать все (${layers.length})`}
           </button>
           {debugSelectedLayerId && (
             <button
@@ -152,32 +159,34 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
   // 2. Полный режим модального окна с подробной таблицей слоёв
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="debug-layers-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in focus:outline-none"
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-black/15 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-[#2B2A28]">
+      <div className="bg-white rounded-2xl shadow-2xl border border-black/15 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-ink-soft">
         {/* Шапка модального окна */}
-        <header className="p-4 sm:p-5 border-b border-black/10 flex items-center justify-between bg-[#FDFBF7]">
+        <header className="p-4 sm:p-5 border-b border-black/10 flex items-center justify-between bg-card">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-purple-100 text-purple-900 font-bold uppercase tracking-wider">
                 ?debug=layers
               </span>
-              <h2 id="debug-layers-title" className="text-lg font-serif font-bold text-[#2B2A28]">
+              <h2 id="debug-layers-title" className="text-lg font-serif font-bold text-ink-soft">
                 Таблица и отладчик слоёв территорий
               </h2>
             </div>
-            <p className="text-xs text-[#5E5951] mt-1">
-              Управление видимостью, источниками (<code className="font-mono bg-black/5 px-1 rounded">layers-override/</code>, <code className="font-mono bg-black/5 px-1 rounded">historical-basemaps</code>, <code className="font-mono bg-black/5 px-1 rounded">schematic</code>) и красная обводка выбранного полигона.
+            <p className="text-xs text-muted mt-1">
+              Управление видимостью, уровнем точности (P1–P3), источниками (<code className="font-mono bg-black/5 px-1 rounded">layers-override/</code>, <code className="font-mono bg-black/5 px-1 rounded">natural-earth-admin1-union</code>) и красная обводка выбранного полигона.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsMinimized(true)}
-              className="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-black/5 hover:bg-black/10 text-[#2B2A28] transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              className="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-black/5 hover:bg-black/10 text-ink-soft transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
               title="Свернуть окно в компактную панель, чтобы видеть карту"
             >
               <span>Свернуть к карте ↘</span>
@@ -185,13 +194,13 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
             <button
               onClick={checkStatus}
               disabled={loading}
-              className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium bg-black/5 hover:bg-black/10 text-[#2B2A28] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              className="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium bg-black/5 hover:bg-black/10 text-ink-soft transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
             >
               {loading ? 'Проверка...' : '🔄 Обновить'}
             </button>
             <button
               onClick={onClose}
-              className="cursor-pointer p-1.5 rounded-lg text-sm text-[#5E5951] hover:text-[#2B2A28] hover:bg-black/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              className="cursor-pointer p-1.5 rounded-lg text-sm text-muted hover:text-ink-soft hover:bg-black/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
               aria-label="Закрыть режим отладки"
             >
               ✕
@@ -200,19 +209,49 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
         </header>
 
         {/* Панель фильтров и статистики */}
-        <div className="px-5 py-3 bg-[#FAF7F2] border-b border-black/10 flex items-center justify-between flex-wrap gap-2 text-xs">
-          {/* Фильтры по источнику */}
+        <div className="px-5 py-3 bg-surface border-b border-black/10 flex items-center justify-between flex-wrap gap-2 text-xs">
+          {/* Фильтры по точности и override */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-semibold text-[#5E5951] mr-1">Источник:</span>
+            <span className="text-[11px] font-semibold text-muted mr-1">Фильтр:</span>
             <button
               onClick={() => setFilterSource('all')}
               className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 filterSource === 'all'
-                  ? 'bg-[#2B2A28] text-white shadow-xs'
-                  : 'bg-white text-[#5E5951] border border-black/10 hover:bg-black/5'
+                  ? 'bg-ink-soft text-white shadow-xs'
+                  : 'bg-white text-muted border border-black/10 hover:bg-black/5'
               }`}
             >
-              Все (24)
+              Все ({layers.length})
+            </button>
+            <button
+              onClick={() => setFilterSource('p1')}
+              className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${
+                filterSource === 'p1'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+              }`}
+            >
+              ✓ P1 точные ({p1Count})
+            </button>
+            <button
+              onClick={() => setFilterSource('p2')}
+              className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${
+                filterSource === 'p2'
+                  ? 'bg-amber-700 text-white shadow-xs'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+              }`}
+            >
+              🗺️ P2 адм.-1 ({p2Count})
+            </button>
+            <button
+              onClick={() => setFilterSource('p3')}
+              className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${
+                filterSource === 'p3'
+                  ? 'bg-stone-700 text-white shadow-xs'
+                  : 'bg-stone-100 text-ink-soft border border-black/15 hover:bg-stone-200'
+              }`}
+            >
+              📐 P3 схемат. ({p3Count})
             </button>
             <button
               onClick={() => setFilterSource('override')}
@@ -223,26 +262,6 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
               }`}
             >
               📁 Override ({overrideCount})
-            </button>
-            <button
-              onClick={() => setFilterSource('historical-basemaps')}
-              className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${
-                filterSource === 'historical-basemaps'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-              }`}
-            >
-              🌐 historical-basemaps ({basemapCount})
-            </button>
-            <button
-              onClick={() => setFilterSource('schematic')}
-              className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${
-                filterSource === 'schematic'
-                  ? 'bg-amber-700 text-white shadow-xs'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-              }`}
-            >
-              📐 schematic ({schematicCount})
             </button>
           </div>
 
@@ -268,7 +287,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
         {/* Таблица 24 слоёв */}
         <div className="flex-1 overflow-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F1E7] sticky top-0 z-10 border-b border-black/10 text-[11px] font-semibold text-[#5E5951]">
+            <thead className="bg-paper sticky top-0 z-10 border-b border-black/10 text-[11px] font-semibold text-muted">
               <tr>
                 <th className="py-2.5 px-3">Видимость</th>
                 <th className="py-2.5 px-3">ID слоя</th>
@@ -309,7 +328,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                         className={`cursor-pointer px-2 py-1 rounded text-[11px] font-semibold border transition-all flex items-center gap-1 ${
                           isForcedVisible
                             ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                            : 'bg-white text-[#6B665E] border-black/15 hover:border-black/30'
+                            : 'bg-white text-muted-soft border-black/15 hover:border-black/30'
                         }`}
                       >
                         <span>{isForcedVisible ? '👁️ Вкл' : 'Скрыт'}</span>
@@ -317,26 +336,26 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                     </td>
 
                     {/* ID слоя */}
-                    <td className="py-2 px-3 font-mono font-bold text-[11px] text-[#2B2A28]">
+                    <td className="py-2 px-3 font-mono font-bold text-[11px] text-ink-soft">
                       {layer.id}
                     </td>
 
                     {/* Название и эпоха */}
                     <td className="py-2 px-3">
-                      <div className="font-semibold text-[#2B2A28]">{layer.title}</div>
+                      <div className="font-semibold text-ink-soft">{layer.title}</div>
                       {layer.shortTitle && layer.shortTitle !== layer.title && (
-                        <div className="text-[10px] text-[#2C6466] font-medium mt-0.5">
+                        <div className="text-[10px] text-accent font-medium mt-0.5">
                           На карте: «{layer.shortTitle}»
                         </div>
                       )}
-                      <div className="text-[10.5px] text-[#5E5951] flex items-center gap-1.5 mt-0.5">
+                      <div className="text-[10.5px] text-muted flex items-center gap-1.5 mt-0.5">
                         <span>
                           {layer.from < 0 ? `${Math.abs(layer.from)} до н.э.` : layer.from}–
                           {layer.to < 0 ? `${Math.abs(layer.to)} до н.э.` : layer.to} гг.
                         </span>
                         {era && (
                           <span
-                            className="px-1.5 py-0.2 rounded text-[9.5px] text-white font-medium"
+                            className="px-1.5 py-0.5 rounded text-[9.5px] text-white font-medium"
                             style={{ backgroundColor: era.color }}
                           >
                             {era.title}
@@ -345,25 +364,39 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                       </div>
                     </td>
 
-                    {/* Источник: historical-basemaps / override / schematic */}
+                    {/* Точность и источник */}
                     <td className="py-2 px-3">
-                      {source === 'override' ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-purple-100 text-purple-900 border border-purple-300">
-                          📁 override
-                        </span>
-                      ) : source === 'historical-basemaps' ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-100 text-emerald-900 border border-emerald-300">
-                          🌐 historical-basemaps
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-amber-100 text-amber-900 border border-amber-300">
-                          📐 schematic
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {entry?.precision === 1 ? (
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                            P1 точный
+                          </span>
+                        ) : entry?.precision === 2 ? (
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                            P2 адм.-1
+                          </span>
+                        ) : entry?.precision === 3 ? (
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-ink-soft border border-black/15">
+                            P3 схемат.
+                          </span>
+                        ) : null}
+                        {source === 'override' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300">
+                            📁 override
+                          </span>
+                        ) : (
+                          <span
+                            className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-black/5 text-muted-strong truncate max-w-[140px]"
+                            title={entry?.geometryBasis || source}
+                          >
+                            {source}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     {/* Год снимка */}
-                    <td className="py-2 px-3 font-mono text-[11px] text-[#5E5951]">
+                    <td className="py-2 px-3 font-mono text-[11px] text-muted">
                       {entry?.snapshotYear
                         ? entry.snapshotYear > 0
                           ? `${entry.snapshotYear} г.`
@@ -372,12 +405,12 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                     </td>
 
                     {/* Число вершин */}
-                    <td className="py-2 px-3 font-mono text-right text-[11.5px] text-[#2B2A28]">
+                    <td className="py-2 px-3 font-mono text-right text-[11.5px] text-ink-soft">
                       {entry?.vertices ? entry.vertices.toLocaleString() : '—'}
                     </td>
 
                     {/* Размер файла */}
-                    <td className="py-2 px-3 font-mono text-right text-[11px] text-[#5E5951]">
+                    <td className="py-2 px-3 font-mono text-right text-[11px] text-muted">
                       {entry?.sizeKb ? `${entry.sizeKb} КБ` : '—'}
                     </td>
 
@@ -386,9 +419,9 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
                       {entry?.status === 'loaded' ? (
                         <span className="text-emerald-700 font-medium">✅ Загружен</span>
                       ) : entry?.status === 'missing' ? (
-                        <span className="text-amber-700 font-medium">⚠️ BBox заглушка</span>
+                        <span className="text-amber-700 font-medium">⚠️ Нет данных слоя</span>
                       ) : (
-                        <span className="text-[#8C8275]">⏳ Загрузка...</span>
+                        <span className="text-muted-soft">⏳ Загрузка...</span>
                       )}
                     </td>
 
@@ -415,9 +448,9 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Подвал с инструкцией по layers-override */}
-        <footer className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-black/10 flex items-center justify-between text-xs text-[#5E5951] flex-wrap gap-2">
+        <footer className="p-3 sm:p-4 bg-card border-t border-black/10 flex items-center justify-between text-xs text-muted flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#2B2A28]">Ручная правка границ:</span>
+            <span className="font-semibold text-ink-soft">Ручная правка границ:</span>
             <span>
               Положите <code className="font-mono bg-black/5 px-1 rounded">&lt;id&gt;.geojson</code> в{' '}
               <code className="font-mono bg-black/5 px-1 rounded">public/data/layers-override/</code> — он имеет приоритет и никогда не перезаписывается.
@@ -425,7 +458,7 @@ export function LayersDebugModal({ onClose }: { onClose: () => void }) {
           </div>
           <button
             onClick={() => setIsMinimized(true)}
-            className="cursor-pointer text-xs font-medium text-[#2B2A28] hover:underline"
+            className="cursor-pointer text-xs font-medium text-ink-soft hover:underline"
           >
             Свернуть и смотреть на карте →
           </button>

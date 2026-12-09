@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { Feature, FeatureCollection } from 'geojson';
+import type { Certainty, LayerPrecision } from '../types';
 
 export type LayerLoadStatus = 'idle' | 'loading' | 'loaded' | 'missing' | 'error';
 export type LayerSourceType =
+  | 'natural-earth-admin1-union'
   | 'historical-basemaps'
   | 'override'
   | 'schematic'
@@ -13,6 +15,10 @@ export interface LayerCacheEntry {
   status: LayerLoadStatus;
   data: FeatureCollection | Feature | null;
   source?: LayerSourceType;
+  precision?: LayerPrecision;
+  certainty?: Certainty;
+  geometryBasis?: string;
+  knownIssues?: string[];
   snapshotYear?: number | null;
   vertices?: number;
   sizeKb?: number;
@@ -20,7 +26,9 @@ export interface LayerCacheEntry {
   error?: string;
 }
 
+const IDLE_ENTRY: LayerCacheEntry = { status: 'idle', data: null };
 const cache: Record<string, LayerCacheEntry> = {};
+let cacheSnapshot: Readonly<Record<string, LayerCacheEntry>> = {};
 const pendingRequests: Record<string, Promise<FeatureCollection | Feature | null>> = {};
 type LayerCacheListener = (layerId: string) => void;
 const cacheListeners = new Set<LayerCacheListener>();
@@ -32,7 +40,12 @@ export function subscribeLayerCache(cb: LayerCacheListener): () => void {
   };
 }
 
+export function getLayerCacheSnapshot(): Readonly<Record<string, LayerCacheEntry>> {
+  return cacheSnapshot;
+}
+
 function notifyCacheUpdate(layerId: string) {
+  cacheSnapshot = { ...cache };
   for (const listener of cacheListeners) {
     try {
       listener(layerId);
@@ -65,10 +78,14 @@ export function countGeometryVertices(geom: unknown): number {
   return 0;
 }
 
+const OVERRIDE_LAYER_SET = new Set<string>(
+  typeof __OVERRIDE_LAYER_IDS__ !== 'undefined' ? __OVERRIDE_LAYER_IDS__ : []
+);
+
 /**
  * Загружает GeoJSON-файл слоя с поддержкой ручных оверрайдов (layers-override)
- * 1. Проверяет /data/layers-override/<id>.geojson (высший приоритет)
- * 2. Если нет (404), загружает /data/layers/<id>.geojson
+ * 1. Проверяет /data/layers-override/<id>.geojson (высший приоритет), только если оверрайд присутствует при сборке
+ * 2. Иначе загружает /data/layers/<id>.geojson
  */
 export async function loadLayerGeoJson(
   layerId: string
@@ -85,22 +102,24 @@ export async function loadLayerGeoJson(
 
   pendingRequests[layerId] = (async () => {
     try {
-      // 1. Попытка загрузить из папки ручных оверрайдов (layers-override)
+      // 1. Попытка загрузить из папки ручных оверрайдов (layers-override) при наличии файла
       let isOverride = false;
       let res: Response | null = null;
-      try {
-        const overrideRes = await fetch(`/data/layers-override/${layerId}.geojson`);
-        const ct = overrideRes.headers.get('content-type') || '';
-        // В Vite/SPA 404 возвращает 200 OK с index.html (text/html)
-        if (overrideRes.ok && !ct.includes('text/html')) {
-          const text = await overrideRes.clone().text();
-          if (text.trim().startsWith('{')) {
-            res = overrideRes;
-            isOverride = true;
+      if (OVERRIDE_LAYER_SET.has(layerId)) {
+        try {
+          const overrideRes = await fetch(`/data/layers-override/${layerId}.geojson`);
+          const ct = overrideRes.headers.get('content-type') || '';
+          // В Vite/SPA 404 возвращает 200 OK с index.html (text/html)
+          if (overrideRes.ok && !ct.includes('text/html')) {
+            const text = await overrideRes.clone().text();
+            if (text.trim().startsWith('{')) {
+              res = overrideRes;
+              isOverride = true;
+            }
           }
+        } catch {
+          // Оверрайд не найден, продолжаем загрузку базового слоя
         }
-      } catch {
-        // Оверрайд не найден, продолжаем загрузку базового слоя
       }
 
       // 2. Базовый путь
@@ -143,26 +162,49 @@ export async function loadLayerGeoJson(
           ? (data as Feature)
           : null;
 
-      let source: LayerSourceType = 'historical-basemaps';
+      let source: LayerSourceType = 'unknown';
+      let precision: LayerPrecision | undefined;
+      let certainty: Certainty | undefined;
+      let geometryBasis: string | undefined;
+      let knownIssues: string[] | undefined;
       let snapshotYear: number | null = null;
       let vertices = 0;
 
       if (feat) {
+        const props = feat.properties ?? {};
         vertices = countGeometryVertices(feat.geometry);
-        snapshotYear = (feat.properties?.snapshotYear as number | null) ?? null;
+        snapshotYear = (props.snapshotYear as number | null) ?? null;
+
+        if (props.precision === 1 || props.precision === 2 || props.precision === 3) {
+          precision = props.precision;
+        }
+        if (
+          props.certainty === 'high' ||
+          props.certainty === 'medium' ||
+          props.certainty === 'debated'
+        ) {
+          certainty = props.certainty;
+        }
+        if (typeof props.geometryBasis === 'string' && props.geometryBasis.trim().length > 0) {
+          geometryBasis = props.geometryBasis;
+        }
+        if (Array.isArray(props.knownIssues)) {
+          knownIssues = props.knownIssues.filter((x): x is string => typeof x === 'string');
+        }
 
         if (isOverride) {
           source = 'override';
           if (feat.properties) feat.properties.source = 'override';
-        } else if (
-          feat.properties?.approximate === true ||
-          feat.properties?.type === 'approximate-admin'
-        ) {
-          source = 'approximate-admin';
-        } else if (feat.properties?.schematic === true) {
+        } else if (props.source === 'natural-earth-admin1-union') {
+          source = 'natural-earth-admin1-union';
+        } else if (props.source === 'historical-basemaps') {
+          source = 'historical-basemaps';
+        } else if (props.schematic === true || precision === 3) {
           source = 'schematic';
-        } else if (feat.properties?.source) {
-          source = feat.properties.source as LayerSourceType;
+        } else if (props.approximate === true || props.type === 'approximate-admin' || precision === 2) {
+          source = 'approximate-admin';
+        } else if (typeof props.source === 'string') {
+          source = props.source as LayerSourceType;
         }
       }
 
@@ -170,6 +212,10 @@ export async function loadLayerGeoJson(
         status: 'loaded',
         data,
         source,
+        precision,
+        certainty,
+        geometryBasis,
+        knownIssues,
         snapshotYear,
         vertices,
         sizeKb,
@@ -198,7 +244,7 @@ export async function loadLayerGeoJson(
  * Получить текущий кэш слоя (синхронно)
  */
 export function getCachedLayer(layerId: string): LayerCacheEntry {
-  return cache[layerId] || { status: 'idle', data: null };
+  return cache[layerId] || IDLE_ENTRY;
 }
 
 /**
@@ -218,28 +264,33 @@ export function isLayerWithoutPolygon(entry: LayerCacheEntry | null | undefined)
  * React-хук для реактивного отслеживания загрузки и статуса слоя
  */
 export function useLayerCacheEntry(layerId: string | null | undefined): LayerCacheEntry | null {
-  const [entry, setEntry] = useState<LayerCacheEntry>(() =>
-    layerId ? getCachedLayer(layerId) : { status: 'idle', data: null }
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!layerId) return () => {};
+      return subscribeLayerCache((updatedId) => {
+        if (updatedId === layerId) {
+          onStoreChange();
+        }
+      });
+    },
+    [layerId]
   );
+
+  const getSnapshot = useCallback(
+    () => (layerId ? getCachedLayer(layerId) : null),
+    [layerId]
+  );
+
+  const entry = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => {
     if (!layerId) return;
-
-    // Инициируем загрузку, если статус idle
-    const current = getCachedLayer(layerId);
-    if (current.status === 'idle') {
-      loadLayerGeoJson(layerId);
+    if (getCachedLayer(layerId).status === 'idle') {
+      void loadLayerGeoJson(layerId);
     }
-    setEntry(current);
-
-    return subscribeLayerCache((updatedId) => {
-      if (updatedId === layerId) {
-        setEntry(getCachedLayer(layerId));
-      }
-    });
   }, [layerId]);
 
-  return layerId ? entry : null;
+  return entry;
 }
 
 /**

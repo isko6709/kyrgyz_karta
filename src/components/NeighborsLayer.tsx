@@ -4,6 +4,7 @@ import type { MapLayerMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { useStore } from '../store';
 import { getClosestSnapshotYear, loadContextGeoJson, getCachedContext } from '../lib/contextCache';
+import { MAP_THEME_COLORS } from '../lib/theme';
 
 const EMPTY_GEOJSON: FeatureCollection = {
   type: 'FeatureCollection',
@@ -55,12 +56,14 @@ export function NeighborsLayer() {
     slotBRef.current = slotB;
   }, [slotB]);
 
-  // Загрузка GeoJSON и переключение слотов (ленивая загрузка + кэш в contextCache)
+  // Загрузка GeoJSON и переключение слотов (ленивая загрузка, debounce при скраббинге + AbortController)
   useEffect(() => {
-    let isCancelled = false;
+    if (!showNeighbors) return;
 
-    // Сначала проверяем кэш синхронно
-    const cached = getCachedContext(targetSnapshotYear);
+    let isCancelled = false;
+    let controller: AbortController | null = null;
+    let timerId: number | null = null;
+
     const applyData = (data: FeatureCollection | null) => {
       if (isCancelled || !data) return;
 
@@ -85,16 +88,35 @@ export function NeighborsLayer() {
       }
     };
 
+    const cached = getCachedContext(targetSnapshotYear);
     if (cached) {
       applyData(cached);
+      return () => {
+        isCancelled = true;
+      };
+    }
+
+    const hasLoadedSnapshot = slotARef.current.data !== null || slotBRef.current.data !== null;
+    const delayMs = hasLoadedSnapshot ? 220 : 0;
+
+    const startFetch = () => {
+      if (isCancelled) return;
+      controller = new AbortController();
+      loadContextGeoJson(targetSnapshotYear, controller.signal).then(applyData);
+    };
+
+    if (delayMs === 0) {
+      startFetch();
     } else {
-      loadContextGeoJson(targetSnapshotYear).then(applyData);
+      timerId = window.setTimeout(startFetch, delayMs);
     }
 
     return () => {
       isCancelled = true;
+      if (timerId !== null) clearTimeout(timerId);
+      controller?.abort();
     };
-  }, [targetSnapshotYear]);
+  }, [targetSnapshotYear, showNeighbors]);
 
   // Обработка hover и click по соседним государствам
   useEffect(() => {
@@ -211,7 +233,7 @@ export function NeighborsLayer() {
           id="context-a-fill"
           type="fill"
           paint={{
-            'fill-color': ['coalesce', ['get', 'color'], '#D4E2D4'],
+            'fill-color': ['coalesce', ['get', 'color'], MAP_THEME_COLORS.neighbor],
             'fill-opacity': isA ? 0.18 : 0,
             'fill-opacity-transition': { duration: 500, delay: 0 },
           }}
@@ -220,7 +242,7 @@ export function NeighborsLayer() {
           id="context-a-line"
           type="line"
           paint={{
-            'line-color': '#8C8275',
+            'line-color': MAP_THEME_COLORS.neighborBorder,
             'line-width': 0.8,
             'line-opacity': isA ? 0.45 : 0,
             'line-opacity-transition': { duration: 500, delay: 0 },
@@ -234,7 +256,7 @@ export function NeighborsLayer() {
           id="context-b-fill"
           type="fill"
           paint={{
-            'fill-color': ['coalesce', ['get', 'color'], '#D4E2D4'],
+            'fill-color': ['coalesce', ['get', 'color'], MAP_THEME_COLORS.neighbor],
             'fill-opacity': isB ? 0.18 : 0,
             'fill-opacity-transition': { duration: 500, delay: 0 },
           }}
@@ -243,7 +265,7 @@ export function NeighborsLayer() {
           id="context-b-line"
           type="line"
           paint={{
-            'line-color': '#8C8275',
+            'line-color': MAP_THEME_COLORS.neighborBorder,
             'line-width': 0.8,
             'line-opacity': isB ? 0.45 : 0,
             'line-opacity-transition': { duration: 500, delay: 0 },
@@ -261,31 +283,31 @@ export function NeighborsLayer() {
           anchor="bottom"
           offset={14}
         >
-          <div className="select-none px-3 py-2 bg-white rounded-xl shadow-xl border border-black/10 text-center min-w-[170px]">
-            <div className="flex items-center justify-between gap-2 border-b border-black/5 pb-1 mb-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-[#6B665E] font-semibold">
-                Соседнее государство
+          <div className="select-none px-3.5 py-2.5 pr-8 bg-card/98 backdrop-blur-md rounded-2xl shadow-xl border border-black/10 text-left min-w-[190px] max-w-[260px]">
+            <div className="flex items-center justify-between gap-2 border-b border-black/8 pb-1 mb-1.5">
+              <span className="text-[9.5px] uppercase tracking-wider text-muted-soft font-semibold">
+                Соседний регион
               </span>
-              <span className="text-[10px] font-mono text-[#5E5951] bg-[#F6F1E7] px-1.5 py-0.5 rounded border border-black/5">
+              <span className="text-[10px] font-mono tabular-nums text-muted bg-paper px-1.5 py-0.5 rounded border border-black/5">
                 ~{snapshotYearFormatted}
               </span>
             </div>
-            <div className="text-sm font-bold text-[#2B2A28]">
+            <div className="text-sm font-serif font-bold text-ink leading-snug">
               {clickedNeighbor.name}
             </div>
             {clickedNeighbor.subjecto && (
-              <div className="text-[11px] text-[#6B665E] mt-0.5 italic">
+              <div className="text-[11px] text-muted-soft mt-0.5 italic">
                 (под властью: {clickedNeighbor.subjecto})
               </div>
             )}
-            <div className="mt-1.5 pt-1 text-[9px] text-[#8C8275] border-t border-black/5">
+            <div className="mt-1.5 pt-1 text-[9px] text-muted-soft border-t border-black/6">
               historical-basemaps
             </div>
           </div>
         </Popup>
       )}
 
-      {/* Всплывающая подсказка с именем соседа при наведении (если не зафиксирован клик) */}
+      {/* Всплывающая подсказка с именем соседа при наведении */}
       {showNeighbors && !clickedNeighbor && hoveredNeighbor && (
         <Popup
           longitude={hoveredNeighbor.lng}
@@ -295,15 +317,13 @@ export function NeighborsLayer() {
           anchor="bottom"
           offset={12}
         >
-          <div className="pointer-events-none select-none px-2.5 py-1 bg-white/95 backdrop-blur-sm rounded-lg shadow-md border border-black/10 text-center">
-            <span className="text-[9.5px] uppercase tracking-wider text-[#6B665E] font-semibold block">
-              Соседнее государство
+          <div className="pointer-events-none select-none px-2.5 py-1.5 bg-card/96 backdrop-blur-md rounded-xl shadow-lg border border-black/10 text-center">
+            <span className="text-[9px] uppercase tracking-wider text-muted-soft font-semibold block">
+              Соседний регион
             </span>
-            <span className="text-xs font-bold text-[#2B2A28]">
-              {hoveredNeighbor.name}
-            </span>
+            <span className="text-xs font-bold text-ink">{hoveredNeighbor.name}</span>
             {hoveredNeighbor.subjecto && (
-              <span className="text-[9.5px] text-[#6B665E] block italic">
+              <span className="text-[9.5px] text-muted-soft block italic">
                 (под властью: {hoveredNeighbor.subjecto})
               </span>
             )}

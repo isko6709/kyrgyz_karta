@@ -62,9 +62,16 @@ export function getClosestSnapshotYear(year: number): number {
 /**
  * Загружает и кэширует контекстный GeoJSON-снимок (соседи)
  */
-export async function loadContextGeoJson(snapshotYear: number): Promise<FeatureCollection | null> {
+export async function loadContextGeoJson(
+  snapshotYear: number,
+  signal?: AbortSignal
+): Promise<FeatureCollection | null> {
   if (snapshotYear in cache) {
     return cache[snapshotYear];
+  }
+
+  if (signal?.aborted) {
+    return null;
   }
 
   if (snapshotYear in pendingRequests) {
@@ -74,7 +81,7 @@ export async function loadContextGeoJson(snapshotYear: number): Promise<FeatureC
   const s = availableSnapshots.find((item) => item.year === snapshotYear);
   const url = s ? s.file : `/data/context/world_${snapshotYear}.geojson`;
 
-  pendingRequests[snapshotYear] = fetch(url)
+  pendingRequests[snapshotYear] = fetch(url, { signal })
     .then(async (res) => {
       const ct = res.headers.get('content-type') || '';
       if (!res.ok || ct.includes('text/html')) {
@@ -96,6 +103,9 @@ export async function loadContextGeoJson(snapshotYear: number): Promise<FeatureC
       return data;
     })
     .catch((err) => {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return null;
+      }
       console.warn(`Не удалось загрузить контекстный снимок ${snapshotYear}:`, err);
       cache[snapshotYear] = null;
       return null;

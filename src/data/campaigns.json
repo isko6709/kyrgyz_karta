@@ -1,0 +1,423 @@
+{
+  "campaigns": [
+    {
+      "id": "alexander-eshata",
+      "eventId": 92,
+      "year": -329,
+      "kind": "campaign",
+      "actor": "Войско Александра Македонского",
+      "target": "Сырдарья / Александрия Эсхата",
+      "originLabel": "Бактрия / Самарканд",
+      "targetLabel": "Александрия Эсхата",
+      "waypoints": [
+        [39.65, 66.96],
+        [40.0, 68.3],
+        [40.28, 69.62]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "zhang-qian-west",
+      "eventId": 94,
+      "year": -138,
+      "yearEnd": -126,
+      "kind": "expedition",
+      "actor": "Посольство Чжан Цяня",
+      "target": "Давань (Фергана)",
+      "originLabel": "Дуньхуан",
+      "targetLabel": "Давань (Фергана)",
+      "waypoints": [
+        [40.14, 94.66],
+        [39.47, 75.99],
+        [40.5, 71.8]
+      ],
+      "color": "#1E6F78"
+    },
+    {
+      "id": "silk-road-main",
+      "eventId": 6,
+      "year": -130,
+      "yearEnd": 1500,
+      "kind": "trade",
+      "actor": "Великий Шёлковый путь",
+      "target": "Через Тянь-Шань",
+      "originLabel": "Кашгар",
+      "targetLabel": "Талас",
+      "waypoints": [
+        [39.47, 75.99],
+        [40.82, 75.28],
+        [42.45, 77.2],
+        [42.75, 75.25],
+        [42.9, 71.37]
+      ],
+      "color": "#C8922A",
+      "ambient": true,
+      "secondaryBranch": {
+        "actor": "Южная караванная ветвь",
+        "originLabel": "Кашгар",
+        "waypoints": [
+          [39.47, 75.99],
+          [40.53, 72.8],
+          [40.5, 71.8]
+        ],
+        "color": "#C8922A"
+      }
+    },
+    {
+      "id": "han-dayuan-horses",
+      "eventId": 5,
+      "year": -104,
+      "yearEnd": -101,
+      "kind": "campaign",
+      "actor": "Армия империи Хань",
+      "target": "Давань (Фергана)",
+      "originLabel": "Дуньхуан",
+      "targetLabel": "Давань (Фергана)",
+      "waypoints": [
+        [40.14, 94.66],
+        [39.8, 78.5],
+        [40.5, 71.8]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "han-zhizhi-talas",
+      "eventId": 96,
+      "year": -36,
+      "kind": "campaign",
+      "actor": "Экспедиция династии Хань",
+      "target": "Крепость Чжичжи (Талас)",
+      "originLabel": "Таримский бассейн",
+      "targetLabel": "Крепость Чжичжи (Талас)",
+      "waypoints": [
+        [41.2, 83.0],
+        [41.8, 77.5],
+        [42.9, 71.4]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "xuanzang-suyab",
+      "eventId": 97,
+      "year": 629,
+      "yearEnd": 630,
+      "kind": "expedition",
+      "actor": "Путь паломника Сюаньцзана",
+      "target": "Суяб",
+      "originLabel": "Куча",
+      "targetLabel": "Суяб",
+      "waypoints": [
+        [41.72, 82.96],
+        [42.45, 77.2],
+        [42.8, 75.1]
+      ],
+      "color": "#1E6F78"
+    },
+    {
+      "id": "tang-western-turks-657",
+      "eventId": 98,
+      "year": 657,
+      "kind": "campaign",
+      "actor": "Армия Тан (Су Динфан)",
+      "target": "Западно-Тюркский каганат",
+      "originLabel": "Турфан",
+      "targetLabel": "Семиречье",
+      "waypoints": [
+        [43.8, 89.2],
+        [43.9, 81.3],
+        [43.0, 75.5]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "qutayba-fergana-713",
+      "eventId": 100,
+      "year": 713,
+      "yearEnd": 715,
+      "kind": "campaign",
+      "actor": "Поход Кутейбы ибн Муслима",
+      "target": "Ферганская долина",
+      "originLabel": "Бухара",
+      "targetLabel": "Фергана",
+      "waypoints": [
+        [39.77, 64.42],
+        [39.65, 66.96],
+        [40.4, 71.8]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "battle-of-talas-751",
+      "eventId": 12,
+      "year": 751,
+      "kind": "campaign",
+      "actor": "Войска Аббасидов и карлуки",
+      "target": "Армия Тан у р. Талас",
+      "originLabel": "Самарканд",
+      "targetLabel": "Река Талас",
+      "waypoints": [
+        [39.65, 66.96],
+        [41.3, 69.24],
+        [42.52, 72.24]
+      ],
+      "color": "#B91C1C",
+      "secondaryBranch": {
+        "actor": "Армия империи Тан",
+        "originLabel": "Куча (Тарим)",
+        "waypoints": [
+          [41.72, 82.96],
+          [42.6, 76.2],
+          [42.52, 72.24]
+        ],
+        "color": "#2563EB"
+      }
+    },
+    {
+      "id": "kyrgyz-uyghur-840",
+      "eventId": 15,
+      "year": 840,
+      "kind": "campaign",
+      "actor": "Кыргызское войско (Ажо каган)",
+      "target": "Уйгурский каганат",
+      "originLabel": "Верхний Енисей",
+      "targetLabel": "Орду-Балык",
+      "waypoints": [
+        [53.7, 91.4],
+        [50.6, 97.2],
+        [47.2, 102.75]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "samanids-talas-893",
+      "eventId": 102,
+      "year": 893,
+      "kind": "campaign",
+      "actor": "Войско Исмаила Саманида",
+      "target": "Талас (Тараз)",
+      "originLabel": "Бухара",
+      "targetLabel": "Талас (Тараз)",
+      "waypoints": [
+        [39.77, 64.42],
+        [41.3, 69.24],
+        [42.9, 71.37]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "khitan-expansion-924",
+      "eventId": 17,
+      "year": 924,
+      "kind": "campaign",
+      "actor": "Кидани (империя Ляо)",
+      "target": "Долина Орхона",
+      "originLabel": "Восточная Монголия",
+      "targetLabel": "Долина Орхона",
+      "waypoints": [
+        [44.5, 114.5],
+        [46.0, 108.5],
+        [47.2, 102.8]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "karakhanid-bukhara-999",
+      "eventId": 104,
+      "year": 999,
+      "kind": "campaign",
+      "actor": "Войско Караханидов",
+      "target": "Бухара (Саманиды)",
+      "originLabel": "Баласагун",
+      "targetLabel": "Бухара",
+      "waypoints": [
+        [42.745, 75.25],
+        [40.2, 69.5],
+        [39.77, 64.42]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "jochi-yenisei-1207",
+      "eventId": 25,
+      "year": 1207,
+      "kind": "campaign",
+      "actor": "Монгольское войско Джучи",
+      "target": "Енисейские кыргызы",
+      "originLabel": "Монголия",
+      "targetLabel": "Верхний Енисей",
+      "waypoints": [
+        [47.9, 106.9],
+        [51.4, 96.5],
+        [53.7, 91.4]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "jebe-kuchlug-1211",
+      "eventId": 24,
+      "year": 1211,
+      "yearEnd": 1218,
+      "kind": "campaign",
+      "actor": "Монгольский корпус Джэбэ",
+      "target": "Владения Кучлука",
+      "originLabel": "Орхон",
+      "targetLabel": "Семиречье / Баласагун",
+      "waypoints": [
+        [47.2, 102.8],
+        [43.9, 81.3],
+        [42.745, 75.25]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "genghis-central-asia-1219",
+      "eventId": 105,
+      "year": 1219,
+      "yearEnd": 1221,
+      "kind": "campaign",
+      "actor": "Армия Чингисхана",
+      "target": "Государство Хорезмшахов",
+      "originLabel": "Или (Семиречье)",
+      "targetLabel": "Бухара",
+      "waypoints": [
+        [43.9, 81.3],
+        [42.85, 68.3],
+        [39.65, 66.96],
+        [39.77, 64.42]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "timur-mogholistan-1370",
+      "eventId": 28,
+      "year": 1370,
+      "yearEnd": 1390,
+      "kind": "campaign",
+      "actor": "Походы эмира Тимура",
+      "target": "Моголистан и Тянь-Шань",
+      "originLabel": "Самарканд",
+      "targetLabel": "Тянь-Шань / Моголистан",
+      "waypoints": [
+        [39.65, 66.96],
+        [40.5, 71.8],
+        [42.45, 77.2]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "dzhungar-pressure-1680",
+      "eventId": 34,
+      "year": 1680,
+      "yearEnd": 1700,
+      "kind": "migration",
+      "actor": "Ойратское давление и переселения",
+      "target": "Фергана, Алай и Памир",
+      "originLabel": "Джунгария (Или)",
+      "targetLabel": "Фергана и Алай",
+      "waypoints": [
+        [43.9, 81.3],
+        [41.43, 76.0],
+        [40.0, 72.5]
+      ],
+      "color": "#D97706"
+    },
+    {
+      "id": "yenisei-relocation-1703",
+      "eventId": 35,
+      "year": 1703,
+      "kind": "migration",
+      "actor": "Переселение енисейских кыргызов",
+      "target": "Джунгария",
+      "originLabel": "Верхний Енисей",
+      "targetLabel": "Джунгария",
+      "waypoints": [
+        [53.7, 91.4],
+        [49.5, 86.5],
+        [44.2, 82.0]
+      ],
+      "color": "#D97706"
+    },
+    {
+      "id": "qing-dzhungaria-1755",
+      "eventId": 37,
+      "year": 1755,
+      "yearEnd": 1758,
+      "kind": "campaign",
+      "actor": "Войска империи Цин",
+      "target": "Джунгарское ханство",
+      "originLabel": "Баркуль (Ганьсу)",
+      "targetLabel": "Тянь-Шань",
+      "waypoints": [
+        [43.6, 93.0],
+        [43.9, 81.3],
+        [42.45, 77.2]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "kokand-expansion-1798",
+      "eventId": 38,
+      "year": 1798,
+      "yearEnd": 1822,
+      "kind": "campaign",
+      "actor": "Расширение Кокандского ханства",
+      "target": "Ташкент и кыргызские земли",
+      "originLabel": "Коканд",
+      "targetLabel": "Чуйская долина",
+      "waypoints": [
+        [40.53, 70.94],
+        [41.3, 69.24],
+        [42.87, 74.59]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "uzun-agach-1860",
+      "eventId": 43,
+      "year": 1860,
+      "kind": "campaign",
+      "actor": "Русский отряд",
+      "target": "Кокандское войско при Узун-Агаче",
+      "originLabel": "Верный",
+      "targetLabel": "Узун-Агач",
+      "waypoints": [
+        [43.25, 76.95],
+        [43.37, 76.31]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "bishkek-tokmok-1862",
+      "eventId": 44,
+      "year": 1862,
+      "kind": "campaign",
+      "actor": "Поход на кокандские крепости",
+      "target": "Токмак и Пишпек",
+      "originLabel": "Верный",
+      "targetLabel": "Пишпек",
+      "waypoints": [
+        [43.25, 76.95],
+        [42.84, 75.3],
+        [42.87, 74.59]
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "id": "urkun-1916",
+      "eventId": 52,
+      "year": 1916,
+      "yearEnd": 1917,
+      "kind": "migration",
+      "actor": "Исход Үркүн",
+      "target": "Синьцзян",
+      "originLabel": "Иссык-Куль",
+      "targetLabel": "Аксу (Синьцзян)",
+      "waypoints": [
+        [42.45, 77.2],
+        [41.4, 78.4],
+        [41.17, 80.26]
+      ],
+      "color": "#D97706"
+    }
+  ]
+}

@@ -5,13 +5,23 @@ export const CATEGORY_CONFIG: Record<
   { label: string; color: string; bg: string }
 > = {
   state: { label: 'Государство', color: '#1D4ED8', bg: '#EFF6FF' },
-  war: { label: 'Война / Восстание', color: '#DC2626', bg: '#FEF2F2' },
+  war: { label: 'Война / Восстание', color: '#B91C1C', bg: '#FEF2F2' },
   culture: { label: 'Культура / Наука', color: '#047857', bg: '#ECFDF5' },
-  trade: { label: 'Торговля', color: '#D97706', bg: '#FFFBEB' },
+  trade: { label: 'Торговля', color: '#B45309', bg: '#FFFBEB' },
   society: { label: 'Общество', color: '#7C3AED', bg: '#F5F3FF' },
   tragedy: { label: 'Трагедия', color: '#991B1B', bg: '#FEF2F2' },
   economy: { label: 'Экономика', color: '#047857', bg: '#ECFDF5' },
 };
+
+export function pluralizeEvents(n: number): string {
+  const abs = Math.abs(n);
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod100 >= 11 && mod100 <= 19) return `${n} событий`;
+  if (mod10 === 1) return `${n} событие`;
+  if (mod10 >= 2 && mod10 <= 4) return `${n} события`;
+  return `${n} событий`;
+}
 
 export const CERTAINTY_CONFIG: Record<
   Certainty,

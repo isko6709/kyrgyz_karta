@@ -1,11 +1,28 @@
 import eventsData from '../data/events.json';
 import rulersData from '../data/rulers.json';
-import type { Era, HistEvent, Layer, Ruler } from '../types';
+import campaignsData from '../data/campaigns.json';
+import type { CampaignRoute, Era, HistEvent, Layer, Ruler } from '../types';
 
 export const events: HistEvent[] = eventsData.events as HistEvent[];
 export const eras: Era[] = eventsData.eras as Era[];
 export const layers: Layer[] = eventsData.layers as Layer[];
 export const rulers: Ruler[] = rulersData.rulers as Ruler[];
+export const campaigns: CampaignRoute[] = campaignsData.campaigns as CampaignRoute[];
+
+/**
+ * Короткие названия эпох для компактного отображения (сегменты таймлайна, чипы на мобильных).
+ * Единый словарь — чтобы формулировки не расходились между компонентами.
+ */
+export const ERA_SHORT_TITLES: Record<string, string> = {
+  ancient: 'Древность',
+  turkic: 'Каганаты',
+  karakhanid: 'Караханиды',
+  mongol: 'Моголистан',
+  tribes: 'Племена',
+  russian: 'Росс. империя',
+  soviet: 'СССР',
+  modern: 'Кыргызстан',
+};
 
 /**
  * Возвращает события для указанного года.
@@ -28,8 +45,15 @@ export function eventsForYear(year: number): HistEvent[] {
 export function rulersForYear(year: number): Ruler[] {
   return rulers.filter(
     (r): r is Ruler & { from: number; to: number } =>
-      r.from !== null && r.to !== null && r.from <= year && year <= r.to
+      !r.legendary && r.from !== null && r.to !== null && r.from <= year && year <= r.to
   );
+}
+
+/**
+ * Возвращает эпических / легендарных персонажей (вне линейной шкалы времени).
+ */
+export function legendaryFigures(): Ruler[] {
+  return rulers.filter((r) => r.legendary === true);
 }
 
 /**
@@ -58,4 +82,27 @@ export function eraForYear(year: number): Era | undefined {
   if (year < eras[0].from) return eras[0];
   if (year > eras[eras.length - 1].to) return eras[eras.length - 1];
   return undefined;
+}
+
+const campaignsByEventId = new Map<number, CampaignRoute>();
+for (const c of campaigns) {
+  if (!campaignsByEventId.has(c.eventId)) {
+    campaignsByEventId.set(c.eventId, c);
+  }
+}
+
+/**
+ * Возвращает исторический маршрут / поход, связанный с событием по ID.
+ */
+export function campaignForEvent(eventId: number): CampaignRoute | undefined {
+  return campaignsByEventId.get(eventId);
+}
+
+/**
+ * Возвращает активные маршруты / походы для указанного года.
+ */
+export function campaignsForYear(year: number): CampaignRoute[] {
+  return campaigns.filter((c) =>
+    c.yearEnd !== undefined ? c.year <= year && year <= c.yearEnd : c.year === year
+  );
 }
